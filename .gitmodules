@@ -1,0 +1,3 @@
+[submodule "perfaware/casey"]
+	path = perfaware/casey
+	url = git@github.com:cmuratori/computer_enhance.git
