@@ -1,0 +1,11 @@
+.{
+    .name = .computer_enhance_odin,
+    .version = "0.0.0",
+    .fingerprint = 0xc4f8cfccc22b15c2,
+    .minimum_zig_version = "0.16.0-dev.747+493ad58ff",
+    .dependencies = .{
+    },
+    .paths = .{
+        "build.zig",
+    },
+}
