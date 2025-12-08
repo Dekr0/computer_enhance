@@ -1,5 +1,6 @@
 package main
 
+import "../haversine"
 import "core:encoding/endian"
 import "core:encoding/json"
 import "core:fmt"
@@ -210,7 +211,7 @@ main :: proc()
         haversine_coords.pairs[pair_index] = { x0 = x0, y0 = y0, x1 = x1, y1 = y1 }
 
         earth_radius: f64 = 6372.8
-        haversine_distance := reference_haversine(x0, y0, x1, y1, earth_radius)
+        haversine_distance := haversine.reference_haversine(x0, y0, x1, y1, earth_radius)
 
         _sum += _sum_coef * haversine_distance;
 

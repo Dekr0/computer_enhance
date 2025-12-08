@@ -4,8 +4,8 @@ import "core:mem"
 
 Buffer :: struct
 {
-    count:  int,
-    data: []byte
+    count:   int,
+    data : []byte
 }
 
 is_in_bounds :: proc(source: Buffer, at: int) -> bool

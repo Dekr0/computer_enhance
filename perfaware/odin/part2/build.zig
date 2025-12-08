@@ -30,8 +30,7 @@ pub fn genStep(s: *std.Build.Step, _: std.Build.Step.MakeOptions) anyerror!void
         const cmds = &.{
             "odin",
             "run",
-            "haversine_generator_main.odin",
-            "-file",
+            "./gen",
             safe_args[0],
             safe_args[1],
             safe_args[2],
@@ -42,8 +41,8 @@ pub fn genStep(s: *std.Build.Step, _: std.Build.Step.MakeOptions) anyerror!void
         });
         if (res.term.Exited != 0)
         {
-            const argvs = try std.mem.concat(allocator, u8, cmds);
-            std.log.err
+            const argvs = try std.mem.join(allocator, " ", cmds);
+            std.log.err("{s}: {s}", .{ argvs, res.stderr });
         }
     }
     else

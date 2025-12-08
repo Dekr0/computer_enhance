@@ -1,9 +1,8 @@
 package main
 
+import "../haversine"
 import "base:runtime"
-import "core:mem/virtual"
 import "core:fmt"
-import "core:log"
 import "core:mem"
 import "core:os"
 
@@ -27,24 +26,22 @@ read_entire_file :: proc (allocator: mem.Allocator, filename: string) -> (
 
     result = allocate_buffer(allocator, cast(int) stat.size) or_return
 
-    if _, err = os.read_full(f, result.data); err != nil
-    {
-        free_buffer(allocator, &result)
-        return
-    }
+    _ = os.read_full(f, result.data) or_return
 
     return
 }
 
-sum_haversine_distances :: proc(pairs: []Haversine_Pair) -> (sum: f64)
+sum_haversine_distances :: proc(pairs: [dynamic]Haversine_Pair) -> (sum: f64)
 {
     sum = 0
 
     sum_coef: f64 = 1 / cast(f64) len(pairs)
 
-    for p in pairs {
+    for p, i in pairs {
+        fmt.printfln("( %d ) {{ %f, %f, %f, %f }}", i, p.x0, p.y0, p.x1, p.y1)
+
         earth_radius: f64 = 6372.8
-        dist: f64 = reference_haversine(p.x0, p.y0, p.x1, p.y1, earth_radius)
+        dist: f64 = haversine.reference_haversine(p.x0, p.y0, p.x1, p.y1, earth_radius)
         sum += sum_coef * dist
     }
 
@@ -54,14 +51,14 @@ sum_haversine_distances :: proc(pairs: []Haversine_Pair) -> (sum: f64)
 main :: proc()
 {
     arg_count := len(os.args)
-    if arg_count != 2 || arg_count != 3 {
+    if arg_count != 2 && arg_count != 3 {
         fmt.fprintfln(os.stderr, "Usage: %s [haversine_input.json]", os.args[0])
         fmt.fprintfln(os.stderr, "     : %s [haversine_input.json] [answers.f64]", os.args[0])
     }
 
     input_json, read_err := read_entire_file(context.allocator, os.args[1])
     if read_err != nil {
-        log.errorf("Failed to read entire file of %s: %s", os.args[1], read_err)
+        fmt.fprintfln(os.stderr, "Failed to read entire file of %s: %s", os.args[1], read_err)
         return
     }
 
@@ -73,24 +70,22 @@ main :: proc()
         return
     }
 
-    pairs, alloc_err := make_slice(
-        []Haversine_Pair, max_pair_count, context.allocator,
+    pairs, alloc_err := make_dynamic_array_len_cap(
+        [dynamic]Haversine_Pair, 
+        0,
+        max_pair_count,
+        context.allocator,
     )
     if alloc_err != nil
     {
-        log.errorf("Failed to allocate storage for haversine pair: %s", alloc_err)
+        fmt.fprintfln(os.stderr, "Failed to allocate storage for haversine pair: %s", alloc_err)
         return
     }
 
     pair_count: u64
-    pair_count, alloc_err = parse_haversine_pairs(
-        context.allocator, input_json, u64(max_pair_count), pairs,
+    pair_count = parse_haversine_pairs(
+        context.allocator, input_json, u64(max_pair_count), &pairs,
     )
-    if alloc_err != nil
-    {
-        log.errorf("Failed to parse haversine pairs: %s", alloc_err)
-        return
-    }
 
     sum := sum_haversine_distances(pairs)
 

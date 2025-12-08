@@ -1,0 +1,14 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "lldb",
+            "request": "launch",
+            "preLaunchTask": "Build",
+            "name": "Debug",
+            "program": "${workspaceFolder}/${workspaceFolderBasename}",
+            "args": ["data_16_flex.json", "data_16_haveranswer.f64"],
+            "cwd": "${workspaceFolder}"
+        }
+    ]
+}
